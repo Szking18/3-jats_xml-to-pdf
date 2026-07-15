@@ -185,12 +185,12 @@ public class JatsParser {
         // Authors
         parseAuthors(am, article);
 
-        // Affiliations
+        // Affiliations — 保留<sup>等内联标签
         List<Map<String, String>> affiliations = new ArrayList<>();
         for (Element aff : getChildElements(am, "aff")) {
             Map<String, String> affMap = new LinkedHashMap<>();
             affMap.put("id", aff.getAttribute("id"));
-            affMap.put("content", aff.getTextContent().trim());
+            affMap.put("content", serializeNodeContent(aff));
             affiliations.add(affMap);
         }
         article.put("affiliations", affiliations);
@@ -198,15 +198,34 @@ public class JatsParser {
         // Author notes (correspondence, equal contribution)
         Element an = getChildElement(am, "author-notes");
         if (an != null) {
-            List<String> correspItems = new ArrayList<>();
+            // 解析corresp: 提取文本内容, 保留email和链接
+            List<Map<String, String>> correspItems = new ArrayList<>();
             for (Element corr : getChildElements(an, "corresp")) {
-                correspItems.add(serializeNode(corr).trim());
+                Map<String, String> corrMap = new LinkedHashMap<>();
+                corrMap.put("html", serializeNodeContent(corr));
+                // 提取email地址
+                List<String> emails = new ArrayList<>();
+                for (Element emailEl : getChildElements(corr, "email")) {
+                    emails.add(emailEl.getTextContent().trim());
+                }
+                corrMap.put("emails", String.join("; ", emails));
+                correspItems.add(corrMap);
             }
             article.put("correspondence", correspItems);
 
+            // 解析fn (如equal contribution声明)
             List<String> footnotes = new ArrayList<>();
             for (Element fn : getChildElements(an, "fn")) {
-                footnotes.add(serializeNode(fn).trim());
+                // 提取<p>的内容, 保留内联标签
+                StringBuilder fnContent = new StringBuilder();
+                for (Element p : getChildElements(fn, "p")) {
+                    if (fnContent.length() > 0) fnContent.append(" ");
+                    fnContent.append(serializeNodeContent(p));
+                }
+                if (fnContent.isEmpty()) {
+                    fnContent.append(serializeNodeContent(fn));
+                }
+                footnotes.add(fnContent.toString());
             }
             if (!footnotes.isEmpty()) {
                 article.put("authorFootnotes", footnotes);

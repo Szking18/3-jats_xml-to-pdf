@@ -41,10 +41,6 @@ public class HtmlBuilder {
         html.append("<meta charset=\"UTF-8\">\n");
         html.append("<title>").append(esc(getArticleTitle())).append("</title>\n");
 
-        // Running elements for page headers/footers
-        html.append("<div id=\"header-running\">").append(esc(getJournalAbbrev())).append("</div>\n");
-        html.append("<div id=\"footer-running\">- <span class=\"page-number\"></span> -</div>\n");
-
         // Embedded CSS
         html.append("<style type=\"text/css\">\n");
         html.append(cssContent);
@@ -61,6 +57,11 @@ public class HtmlBuilder {
 
         // ─── Back Matter ───────────────────────────────────────
         buildBackMatter(html);
+
+        // ─── Running header element (放在末尾, running()生效则移到页眉) ──
+        html.append("<div id=\"header-running\">")
+            .append(esc(getJournalAbbrev()))
+            .append("</div>\n");
 
         html.append("</body>\n");
         html.append("</html>");
@@ -96,11 +97,20 @@ public class HtmlBuilder {
         buildAffiliations(html);
 
         // Correspondence
-        List<String> corresp = (List<String>) article.get("correspondence");
-        if (corresp != null && !corresp.isEmpty()) {
+        List<?> correspRaw = (List<?>) article.get("correspondence");
+        if (correspRaw != null && !correspRaw.isEmpty()) {
             html.append("<div class=\"correspondence\">\n");
-            for (String c : corresp) {
-                html.append("<p>").append(c).append("</p>\n");
+            for (Object item : correspRaw) {
+                if (item instanceof Map) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, String> corrMap = (Map<String, String>) item;
+                    String corrHtml = corrMap.get("html");
+                    if (corrHtml != null && !corrHtml.isEmpty()) {
+                        html.append("<p>").append(corrHtml).append("</p>\n");
+                    }
+                } else {
+                    html.append("<p>").append(item.toString()).append("</p>\n");
+                }
             }
             html.append("</div>\n");
         }

@@ -81,9 +81,19 @@ public class JatsToPdfApplication implements CommandLineRunner {
             // 读取JATS XML
             String jatsXmlContent = JatsToPdfConverter.readFileUtf8(jatsXmlPath);
 
+            // 检查是否需要dump中间HTML
+            String dumpHtmlPath = System.getProperty("dump.html");
+
             // 创建转换器并执行转换
             JatsToPdfConverter converter = new JatsToPdfConverter(cssContent, figureDir);
             converter.convert(jatsXmlContent, outputPdfPath, figureDir);
+
+            // 可选: dump中间HTML用于调试
+            if (dumpHtmlPath != null && !dumpHtmlPath.isEmpty()) {
+                java.nio.file.Files.writeString(java.nio.file.Path.of(dumpHtmlPath),
+                    converter.getLastHtml());
+                System.out.println("调试HTML已保存: " + dumpHtmlPath);
+            }
 
             System.out.println("═══════════════════════════════════════════");
             System.out.println("  转换完成!");

@@ -39,6 +39,7 @@ public class JatsToPdfConverter {
     private final JatsParser parser;
     private final String cssContent;
     private final String figureBaseDir;  // 图片文件查找目录
+    private String lastHtml;             // 保留最后一次生成的HTML (调试用)
 
     // 字体配置 (classpath资源路径)
     // 可用字体: TimesNewRoman.ttf (Normal), Arial.ttf (Bold/Headers),
@@ -88,6 +89,7 @@ public class JatsToPdfConverter {
         // Step 3: Inject CSS and normalize HTML via Jsoup
         System.out.println("[3/4] 注入CSS并规范化HTML...");
         String finalHtml = normalizeHtml(htmlContent);
+        this.lastHtml = finalHtml;
 
         // Step 4: Render PDF via OpenHTMLtoPDF
         System.out.println("[4/4] 渲染PDF...");
@@ -214,6 +216,13 @@ public class JatsToPdfConverter {
             throw new FileNotFoundException("CSS资源未找到: " + classpath);
         }
         return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * 获取最后一次转换生成的HTML (调试用)。
+     */
+    public String getLastHtml() {
+        return lastHtml;
     }
 
     /**

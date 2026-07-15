@@ -35,19 +35,12 @@
     @top-left { content: none; }
 }
 
-/* ─── Running Elements ───────────────────────────────────────────── */
+/* ─── Running Elements (放在body末尾, running()生效则移到页眉) ──── */
 #header-running {
     position: running(header-running);
     font-size: 8pt;
     font-family: "Times New Roman", serif;
     font-style: italic;
-}
-
-#footer-running {
-    position: running(footer-running);
-    font-size: 9pt;
-    font-family: "Times New Roman", serif;
-    text-align: center;
 }
 
 /* ─── Base Typography ────────────────────────────────────────────── */
